@@ -12,4 +12,32 @@ c.save();c.globalCompositeOperation=l.blend||'source-over';let tmp=document.crea
 function mark(kind){snapshot();layers.push({...shape(100,400,500,350,'#a8a8a8'),type:'decor',kind,opacity:.8});sel=layers.length-1;refresh()}function exportJPG(){draw(ctx,layers,backgroundColor);dl(art.toDataURL('image/jpeg',.96),'Y-STUDIO.jpg');render()}function palette(){let l=layers[sel],im=imgs.get(l?.src);if(!im)return status('Select a photo first.');let c=document.createElement('canvas');c.width=c.height=1;let q=c.getContext('2d');q.drawImage(im,0,0,1,1);let a=q.getImageData(0,0,1,1).data;snapshot();backgroundColor='#'+[...a].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');refresh()}
 const oldRefresh=refresh;refresh=function(){oldRefresh();let l=layers[sel];if(!l)return;let p=document.querySelector('#props');let b=document.createElement('button');b.textContent=l.hidden?'Show':'Hide';b.onclick=()=>{snapshot();l.hidden=!l.hidden;refresh()};p.append(b);if(l.type==='decor'){let inp=document.createElement('input');inp.type='color';inp.value=l.color;inp.onchange=()=>{snapshot();l.color=inp.value;render()};p.append(inp)}let blend=document.createElement('select');['source-over','multiply','screen','overlay','difference','lighten'].forEach(v=>blend.add(new Option(v,v)));blend.value=l.blend||'source-over';blend.onchange=()=>{snapshot();l.blend=blend.value;render()};p.append(blend)};
 function gallery(){let root=document.querySelector('#templates');root.innerHTML='';let f=document.querySelector('#filter').value;names.forEach((n,i)=>{if(f!=='all'&&i%6!==+f)return;let d=document.createElement('div');d.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let t=design(i);draw(q,t.a,t.bg);d.append(c);let z=document.createElement('span');z.textContent=String(i+1).padStart(2,'0')+' / '+n;d.append(z);d.onclick=()=>choose(i);root.append(d)})}Promise.all(archive.map(loadImage)).then(()=>{archive.forEach(src=>{let im=document.createElement('img');im.src=src;im.onclick=()=>{snapshot();if(layers[sel]?.type==='photo')layers[sel].src=src;else{layers.push({...photo(200,300,680,850),src});sel=layers.length-1}refresh()};document.querySelector('#assets').append(im)});gallery();choose(0)});
+
+const signatureNames=['Parallax','Nocturne','Event Horizon','The Last Frame','Spectral Study','Unwritten','Exposure 08','Silent Orbit'];
+const previousDesign=design;
+const startSignature=names.length;
+names.push(...signatureNames);
+design=function(i){
+ if(i<startSignature)return previousDesign(i);
+ const k=i-startSignature,a=[];let bg='#101114',fg='#eae5d9',ac='#c34c43';
+ const p=(x,y,w,h,r=0,j=0)=>a.push({...photo(x,y,w,h,r),src:archive[(k+j)%archive.length]});
+ const t=(v,x,y,w,z,c=fg,f='Georgia',r=0)=>a.push({...txt(v,x,y,w,z,c,f),r});
+ const s=(x,y,w,h,c=ac,r=0)=>a.push(shape(x,y,w,h,c,r));
+ const d=(kind,x,y,w,h,c=ac,opacity=.7,r=0)=>a.push({...shape(x,y,w,h,c,r),type:'decor',kind,opacity});
+ if(k===0){bg='#d9d4c8';fg='#18191c';ac='#a32c28';t('PARALLAX',35,45,1000,142,fg,'Arial');p(90,310,640,860,-8);p(650,240,320,460,8,2);p(680,810,330,370,0,3);s(35,1220,1010,3,fg);t('THE DISTANCE BETWEEN TWO VIEWS',55,1240,950,28,fg,'monospace');d('cross',30,230,1010,970,ac,.8);}
+ if(k===1){bg='#080b12';fg='#d4d9e1';ac='#829bb6';p(0,150,1080,680,0,2);p(140,870,800,320,0,3);s(0,830,1080,5,ac);t('NOCTURNE',65,55,950,70,fg,'Georgia');t('Somewhere after midnight.',100,1220,880,44,fg,'Georgia');d('film',45,150,990,680,fg,.25);}
+ if(k===2){bg='#100d12';fg='#f0e9e2';ac='#c12e36';s(80,260,920,900,'#30151b',-12);p(210,180,660,1000,0,1);d('orbit',20,360,1040,650,ac,.95,-23.4);t('EVENT',35,55,1000,145,fg,'Arial');t('HORIZON',35,1170,1000,140,fg,'Arial');}
+ if(k===3){bg='#e5ddca';fg='#22201e';ac='#8a3c30';p(70,210,940,520,0,1);p(70,755,455,440,0,2);p(550,755,460,440,0,3);t('THE LAST FRAME',70,70,940,83,fg,'Georgia');t('A scene that never ended.',70,1220,940,35,fg,'Georgia');s(70,1275,940,2,ac);}
+ if(k===4){bg='#14232b';fg='#e3e9de';ac='#9bd4cb';for(let j=0;j<5;j++)s(65+j*190,195,2,990,ac);p(130,290,570,860,0,2);p(740,390,280,300,0,3);p(740,730,280,300,0,4);t('SPECTRAL',60,55,960,120,fg,'Arial');t('STUDY / 400—700 NM',65,185,950,28,fg,'monospace');d('wave',65,1180,950,110,ac,.9);}
+ if(k===5){bg='#ece7dc';fg='#262323';ac='#963b38';p(410,100,620,1100,0,1);p(70,650,470,430,-9,3);t('Unwritten',45,175,500,105,fg,'Georgia');t('A story',50,335,350,40,fg);t('without a script.',50,390,350,40,fg);s(50,1200,980,3,ac);d('ink',70,490,300,120,ac,.8,-10);}
+ if(k===6){bg='#181818';fg='#f3d9a7';ac='#c46d38';for(let j=0;j<6;j++){let x=70+(j%2)*480,y=230+Math.floor(j/2)*340;p(x,y,455,295,0,j);t('FRAME '+String(j+1).padStart(2,'0'),x,y+300,440,20,fg,'monospace');}t('EXPOSURE 08',60,60,960,105,fg,'Arial');d('film',25,220,1030,1010,fg,.55);}
+ if(k===7){bg='#d2d4d3';fg='#222831';ac='#435d78';p(180,260,720,850,0,2);d('orbit',30,180,1020,1030,ac,.8,-23.4);t('SILENT',45,55,990,120,fg,'Arial');t('ORBIT',45,1140,990,125,fg,'Arial');t('A BODY IN MOTION / A MOMENT AT REST',55,1280,970,25,fg,'monospace');}
+ s(55,1360,970,2,fg);t('Y / 23.4°     •     VISUAL ARCHIVE     /     FIG. '+String(k+1).padStart(3,'0'),55,1380,970,23,fg,'monospace');
+ return {bg,a};
+};
+const signatureFilter=document.querySelector('#filter');signatureFilter.add(new Option('Y / 23.4° — Signature collection','signature'));
+gallery=function(){let root=document.querySelector('#templates');root.innerHTML='';let f=signatureFilter.value;let order=[...names.keys()].sort((a,b)=>(b>=startSignature)-(a>=startSignature));order.forEach(i=>{if(f==='signature'?i<startSignature:f!=='all'&&(i>=startSignature||i%6!==+f))return;let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=(i>=startSignature?'Y / '+String(i-startSignature+1).padStart(2,'0'):String(i+1).padStart(2,'0'))+' — '+names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)})};
+signatureFilter.value='signature';
+Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(startSignature)});
+
 </script></html>
