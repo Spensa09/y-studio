@@ -40,4 +40,48 @@ gallery=function(){let root=document.querySelector('#templates');root.innerHTML=
 signatureFilter.value='signature';
 Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(startSignature)});
 
+
+const collageStart=names.length;
+names.push('Undefined / Reconstructed','Afterimage / Frequencies','Fractured Memory','Silver Apparition');
+const priorCollageDesign=design;
+design=function(i){
+ if(i<collageStart)return priorCollageDesign(i);
+ let k=i-collageStart,a=[],bg=k%2?'#0c141c':'#d5c9b6',fg=k%2?'#d9dce0':'#22201e',ac='#87332e';
+ const p=(x,y,w,h,j,mask='torn',r=0,opacity=1)=>a.push({...photo(x,y,w,h,r),src:archive[j%archive.length],mask,opacity});
+ const t=(v,x,y,w,z,c=fg,f='Georgia',r=0)=>a.push({...txt(v,x,y,w,z,c,f),r});
+ const d=(kind,x,y,w,h,c,opacity=1,r=0)=>a.push({...shape(x,y,w,h,c,r),type:'decor',kind,opacity});
+ d('paper',-40,80,780,760,ac,.9,-12);d('paper',450,220,680,1030,'#14171b',1,8);
+ p(-55,0,650,760,k,'torn',-3);p(440,300,690,740,k+3,k%2?'fade':'torn',3);
+ p(15,760,510,190,k+1,'torn',-4);p(-20,970,580,270,k+2,'torn',4);
+ p(350,490,285,700,k+2,'fade',0);p(580,870,480,470,k+4,'torn',-5);
+ if(k%2){p(640,240,400,140,k+1,'fade');p(35,720,300,430,k+3,'fade',-7,.4);d('chrome',30,1160,1000,210,'#b6c4d0',.9);d('wave',680,470,340,100,'#a9c4d4',.8);}
+ else{for(let j=0;j<3;j++)p(940,280+j*145,125,140,k+3+j,'rect');d('film',930,270,145,450,'#e4d8c6',.8);}
+ t(['UNDEFINED.','AFTERIMAGE','FRACTURED','APPARITION'][k],65,110,970,145,'#eee4d3','italic Georgia',-3);
+ t(k%2?'STILL IN MOTION.':'Y / RECONSTRUCTED.',55,650,470,31,'#e9e0d1','monospace');
+ d('orbit',740,65,300,220,'#e6dfd2',.85,-23.4);d('cross',20,30,1040,1370,ac,.8);
+ t('fragment',40,930,250,36,'#eee4d3','italic cursive',-8);
+ t('Y / 23.4°   —   FIG. '+String(k+1).padStart(3,'0'),50,1370,980,25,fg,'monospace');
+ d('grain',0,0,1080,1440,fg,.18);
+ return {bg,a};
+};
+const collageDraw=draw;
+draw=function(c,ls,bg,selection=-1){
+ c.fillStyle=bg;c.fillRect(0,0,1080,1440);
+ ls.forEach((l,i)=>{
+ if(l.hidden)return;
+ if(l.type!=='photo'||!l.mask||l.mask==='rect'){let tmp=document.createElement('canvas');tmp.width=1080;tmp.height=1440;collageDraw(tmp.getContext('2d'),[l],'rgba(0,0,0,0)',i===selection?0:-1);c.drawImage(tmp,0,0);return;}
+ let im=imgs.get(l.src);if(!im||!im.naturalWidth)return;
+ let tmp=document.createElement('canvas');tmp.width=Math.max(1,Math.ceil(l.w));tmp.height=Math.max(1,Math.ceil(l.h));let q=tmp.getContext('2d'),w=tmp.width,h=tmp.height,z=Math.max(w/im.width,h/im.height);
+ q.drawImage(im,(w-im.width*z)/2,(h-im.height*z)/2,im.width*z,im.height*z);
+ q.globalCompositeOperation='destination-in';
+ if(l.mask==='fade'){let g=q.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.2,w*.5,h*.5,Math.max(w,h)*.56);g.addColorStop(0,'#fff');g.addColorStop(.6,'#fff');g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,w,h);}
+ else{q.fillStyle='#fff';q.beginPath();for(let j=0;j<=40;j++){let x=j*w/40,y=8+Math.sin(j*7.13)*7+Math.cos(j*2.4)*5;j?q.lineTo(x,y):q.moveTo(x,y)}for(let j=0;j<=40;j++)q.lineTo(w-8+Math.sin(j*6)*7,j*h/40);for(let j=40;j>=0;j--)q.lineTo(j*w/40,h-10+Math.sin(j*8.3)*8);for(let j=40;j>=0;j--)q.lineTo(8+Math.cos(j*5)*7,j*h/40);q.closePath();q.fill();}
+ c.save();c.globalAlpha=l.opacity;c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate(l.r*Math.PI/180);c.drawImage(tmp,-l.w/2,-l.h/2,l.w,l.h);if(i===selection){c.strokeStyle='#d9ff57';c.strokeRect(-l.w/2,-l.h/2,l.w,l.h)}c.restore();
+ });
+};
+const collageRefresh=refresh;refresh=function(){collageRefresh();let l=layers[sel];if(l?.type!=='photo')return;let p=document.querySelector('#props'),lab=document.createElement('label');lab.textContent='Edge mask';p.append(lab);let m=document.createElement('select');['rect','torn','fade'].forEach(v=>m.add(new Option(v,v)));m.value=l.mask||'rect';m.onchange=()=>{snapshot();l.mask=m.value;render()};p.append(m)};
+signatureFilter.add(new Option('Mixed media / Cinematic collage','collage'));
+const prevGallery=gallery;gallery=function(){if(signatureFilter.value!=='collage'){prevGallery();return}let root=document.querySelector('#templates');root.innerHTML='';for(let i=collageStart;i<names.length;i++){let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)}};
+signatureFilter.value='collage';Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(collageStart)});
+
 </script></html>
