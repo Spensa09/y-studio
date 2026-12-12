@@ -238,6 +238,22 @@ draw=function(c,ls,bg,selection=-1){
 const fashionRefresh=refresh;
 refresh=function(){fashionRefresh();let l=layers[sel];if(!l||l.type!=='photo')return;let root=document.querySelector('#props');for(let [k,label,min,max,step,def] of [['zoom','Photo crop zoom',1,5,.05,1],['fx','Crop horizontal',0,1,.01,.5],['fy','Crop vertical',0,1,.01,.5]]){let lab=document.createElement('label');lab.textContent=label;let inp=document.createElement('input');inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=l[k]??def;inp.oninput=()=>{l.zoom=l.zoom??1;l.fx=l.fx??.5;l.fy=l.fy??.5;l[k]=+inp.value;render()};root.append(lab,inp);}};
 
+
+const atelierBase=design;
+design=function(i){
+ if(i!==launchStart&&i!==launchStart+1)return atelierBase(i);
+ const v=atelierBase(i),k=i-launchStart;
+ for(const l of v.a){if(l.type==='text'&&l.size===150){l.font='italic "Bodoni Moda", Didot, Georgia';l.size=172;l.y=85;l.r=-3;}else if(l.type==='text'&&l.font==='monospace'){l.font='"IBM Plex Mono", monospace';}else if(l.type==='text'&&l.size===38){l.font='"Caveat", cursive';l.size=49;}}
+ const p=(x,y,w,h,j,zoom,fx,fy,r)=>({...photo(x,y,w,h,r),src:archive[j%archive.length],mask:'torn',zoom,fx,fy});
+ const t=(v,x,y,w,z,c,f,r)=>({...txt(v,x,y,w,z,c,f),r});
+ const a=v.a, title=a.findIndex(l=>l.type==='text');
+ a.splice(title,0,p(925,345,105,128,3,1.9,.5,.25,0),p(925,480,105,128,3,1.9,.5,.35,0),p(925,615,105,128,4,1.8,.5,.3,0),p(30,1120,280,175,4,3.1,.45,.7,-9));
+ a.splice(a.length-1,0,t('trace.',65,1300,250,44,k?'#ded9cc':'#6e252e','"Caveat", cursive',-13),t('orbit',850,230,160,32,'#d7cbbb','"Caveat", cursive',-9));
+ return v;
+};
+const fontLink=document.createElement('link');fontLink.rel='stylesheet';fontLink.href='https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,96,500;1,96,700&family=Caveat:wght@500&family=IBM+Plex+Mono&display=swap';document.head.append(fontLink);
+fontLink.onload=()=>{document.fonts.ready.then(()=>{gallery();render()})};
+
 // Single final startup after all template overrides are installed.
-Promise.allSettled(archive.map(loadImage)).then(()=>{nlFilter.value='launch';choose(launchStart);gallery();status('Editorial v6 — EXP.000 loaded');}).catch(e=>{status('Template error: '+e.message);});
+Promise.allSettled(archive.map(loadImage)).then(()=>{nlFilter.value='launch';choose(launchStart);gallery();status('Atelier v7 — EXP.000 loaded');}).catch(e=>{status('Template error: '+e.message);});
 </script></html>
