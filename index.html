@@ -126,4 +126,38 @@ gallery=function(){let f=nlFilter.value;if(!['nl','FORM','MATTER','SIGNAL'].incl
 nlFilter.value='nl';
 Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(nlStart)});
 
+
+const launchStart=names.length;
+names.push('EXP.000 / The Subject','EXP.000 / The Fragments','EXP.000 / The System');
+const launchPrevious=design;
+design=function(i){
+ if(i<launchStart)return launchPrevious(i);
+ let k=i-launchStart,a=[],bg='#101319',fg='#e6dfd3',red='#8b303c',blue='#819db9';
+ const p=(x,y,w,h,j,mask='fade',r=0,opacity=1)=>a.push({...photo(x,y,w,h,r),src:archive[j%archive.length],mask,opacity});
+ const t=(v,x,y,w,z,c=fg,f='Georgia',r=0)=>a.push({...txt(v,x,y,w,z,c,f),r});
+ const d=(kind,x,y,w,h,c,opacity=1,r=0)=>a.push({...shape(x,y,w,h,c,r),type:'decor',kind,opacity});
+ const b=(x,y,w,h,c,r=0)=>a.push(shape(x,y,w,h,c,r));
+ if(k===0){
+ d('paper',-90,230,830,1050,red,.75,-11);p(190,140,890,1150,3,'fade');p(-40,420,520,700,1,'torn',-9,.85);p(750,700,310,490,5,'torn',7);d('orbit',-90,240,1200,860,blue,.7,-23.4);d('film',30,360,120,650,fg,.4);t('Nonlinear.',35,55,1010,150,fg,'italic Georgia');t('A small deviation.',55,1150,950,45,fg,'italic Georgia');t('An entirely different trajectory.',55,1210,950,36);
+ }else if(k===1){
+ bg='#171319';d('paper',-60,100,750,1050,'#38485a',.9,-10);p(-70,130,760,930,2,'torn',-8);p(460,360,670,900,4,'fade',7);p(30,900,590,240,0,'torn',-5);p(730,150,320,310,6,'torn',9);d('chrome',-80,470,1250,550,blue,.75,-12);d('cross',35,100,1010,1130,fg,.5);t('Fragments.',40,55,1000,130,fg,'italic Georgia');t('Between order and chaos.',55,1230,960,40);
+ }else{
+ bg='#0c1018';d('paper',-60,260,1200,750,'#192735',.7,-9);d('attractor',35,220,1010,950,blue,.95);d('orbit',90,340,900,700,red,.65,-23.4);d('cross',40,210,1000,950,fg,.45);t('The System.',40,55,1000,120,fg,'italic Georgia');t('No fixed form. No linear path.',55,1220,970,43,fg,'italic Georgia');
+ }
+ b(55,1320,970,2,fg);t('NONLINEAR.Y  /  EXP.000  /  '+['01 — SUBJECT','02 — FRAGMENTS','03 — SYSTEM'][k],55,1350,980,23,fg,'monospace');d('grain',0,0,1080,1440,fg,.16);return {bg,a};
+};
+const launchDraw=draw;
+draw=function(c,ls,bg,selection=-1){
+ if(!ls.some(l=>l.kind==='attractor'))return launchDraw(c,ls,bg,selection);
+ c.fillStyle=bg;c.fillRect(0,0,1080,1440);
+ ls.forEach((l,i)=>{if(l.hidden)return;if(l.kind!=='attractor'){let tmp=document.createElement('canvas');tmp.width=1080;tmp.height=1440;launchDraw(tmp.getContext('2d'),[l],'rgba(0,0,0,0)',i===selection?0:-1);c.drawImage(tmp,0,0);return;}
+ c.save();c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate(l.r*Math.PI/180);c.globalAlpha=l.opacity;c.strokeStyle=l.color;c.lineWidth=.65;
+ for(let j=0;j<3;j++){let x=1+j*.015,y=1,z=1;c.beginPath();for(let n=0;n<16000;n++){let dx=10*(y-x),dy=x*(28-z)-y,dz=x*y-8*z/3;x+=dx*.005;y+=dy*.005;z+=dz*.005;if(n<500)continue;let X=x*l.w/45,Y=(z-25)*l.h/55;n===500?c.moveTo(X,Y):c.lineTo(X,Y);}c.stroke();}c.restore();
+ });
+};
+nlFilter.add(new Option('EXP.000 — First publication','launch'));
+const launchGallery=gallery;
+gallery=function(){if(nlFilter.value!=='launch')return launchGallery();let root=document.querySelector('#templates');root.innerHTML='';for(let i=launchStart;i<names.length;i++){let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)}};
+nlFilter.value='launch';
+Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(launchStart)});
 </script></html>
