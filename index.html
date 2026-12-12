@@ -194,4 +194,47 @@ draw=function(c,ls,bg,selection=-1){
  if(i===selection){c.strokeStyle='#d6c5aa';c.strokeRect(0,0,300,300);}c.restore();});
 };
 const kit=document.querySelector('.tools');for(const [kind,label] of [['feather','Feather'],['ring','Silver ring'],['glass','Glass shards'],['bear','Bear motif'],['mic','Microphone'],['attractor','Chaos trajectory']]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>mark(kind);kit.append(b);}
+
+const fashionBase=design;
+design=function(i){
+ if(i!==launchStart&&i!==launchStart+1)return fashionBase(i);
+ let k=i-launchStart,a=[],bg=k?'#10151b':'#d9cbb7',fg=k?'#e1dbcf':'#242323';
+ const p=(x,y,w,h,j,mask='torn',r=0,zoom=1,fx=.5,fy=.5)=>a.push({...photo(x,y,w,h,r),src:archive[j%archive.length],mask,zoom,fx,fy});
+ const t=(v,x,y,w,z,c=fg,f='Georgia',r=0)=>a.push({...txt(v,x,y,w,z,c,f),r});
+ const d=(kind,x,y,w,h,c,opacity=1,r=0)=>a.push({...shape(x,y,w,h,c,r),type:'decor',kind,opacity});
+ d('paper',-90,20,800,850,k?'#202c38':'#762e36',1,-9);
+ p(-65,-45,720,800,0,k?'fade':'torn',-5,1.25,.5,.35);
+ p(460,300,690,790,3,k?'fade':'torn',6,1.45,.5,.3);
+ p(40,740,500,180,3,'torn',-4,2.8,.5,.28);
+ p(590,860,500,490,4,k?'fade':'torn',-6,1.1,.5,.5);
+ p(-45,970,590,340,1,'torn',7,1.7,.5,.65);
+ p(355,500,300,680,5,'silhouette',0,1,.5,.5);
+ d('film',940,290,115,480,k?'#b9c3ce':'#252525',.7,0);
+ d('orbit',680,100,340,180,k?'#c9d4df':'#e8d9c1',.8,-12);
+ if(k)d('chrome',-90,1080,1050,260,'#b9c9d8',.85,-12);
+ t(k?'AFTERIMAGE.':'NONLINEAR.',25,105,1030,150,'#eee4d4','italic Georgia',-5);
+ t('FIG. 000 / YAN HAOXIANG',630,28,430,19,fg,'monospace');
+ t(k?'still in motion.':'fragment /',45,940,500,38,k?'#e5ded1':'#262222','italic Georgia',-8);
+ t(k?'BETWEEN FREQUENCIES.':'PORTRAITS IN ANOTHER LANGUAGE.',540,1360,510,23,fg,'monospace');
+ d('grain',0,0,1080,1440,fg,.18);
+ return {bg,a};
+};
+const fashionDraw=draw;
+draw=function(c,ls,bg,selection=-1){
+ if(!ls.some(l=>l.zoom))return fashionDraw(c,ls,bg,selection);
+ c.fillStyle=bg;c.fillRect(0,0,1080,1440);
+ ls.forEach((l,i)=>{
+ if(l.hidden)return;
+ if(l.type!=='photo'||!l.zoom){let tmp=document.createElement('canvas');tmp.width=1080;tmp.height=1440;fashionDraw(tmp.getContext('2d'),[l],'rgba(0,0,0,0)',i===selection?0:-1);c.drawImage(tmp,0,0);return;}
+ let im=imgs.get(l.src);if(!im||!im.naturalWidth)return;
+ let w=Math.max(1,Math.round(l.w)),h=Math.max(1,Math.round(l.h)),tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;let q=tmp.getContext('2d'),z=Math.max(w/im.width,h/im.height)*l.zoom;
+ q.drawImage(im,(w-im.width*z)*l.fx,(h-im.height*z)*l.fy,im.width*z,im.height*z);
+ q.globalCompositeOperation='destination-in';
+ if(l.mask==='fade'){let g=q.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.23,w*.5,h*.45,Math.max(w,h)*.64);g.addColorStop(0,'black');g.addColorStop(.65,'black');g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,w,h);}
+ else {q.fillStyle='black';q.beginPath();if(l.mask==='silhouette'){q.moveTo(w*.32,h*.03);q.lineTo(w*.68,h*.03);q.lineTo(w*.77,h*.19);q.lineTo(w*.91,h*.29);q.lineTo(w*.88,h*.56);q.lineTo(w*.72,h*.58);q.lineTo(w*.79,h*.98);q.lineTo(w*.49,h*.98);q.lineTo(w*.43,h*.67);q.lineTo(w*.34,h*.98);q.lineTo(w*.08,h*.98);q.lineTo(w*.21,h*.54);q.lineTo(w*.09,h*.33);q.lineTo(w*.23,h*.19);}else{for(let j=0;j<=90;j++){let u=j/90,v=4+Math.abs(Math.sin(j*17.3)*Math.cos(j*3.1))*15;j?q.lineTo(u*w,v):q.moveTo(0,v);}for(let j=0;j<=90;j++)q.lineTo(w-4-Math.abs(Math.sin(j*13.7))*14,j/90*h);for(let j=90;j>=0;j--)q.lineTo(j/90*w,h-4-Math.abs(Math.sin(j*19.7))*17);for(let j=90;j>=0;j--)q.lineTo(4+Math.abs(Math.cos(j*11.3))*14,j/90*h);}q.closePath();q.fill();}
+ c.save();c.globalAlpha=l.opacity;c.translate(l.x+w/2,l.y+h/2);c.rotate(l.r*Math.PI/180);c.drawImage(tmp,-w/2,-h/2);if(i===selection){c.strokeStyle='#d9c6a7';c.strokeRect(-w/2,-h/2,w,h);}c.restore();
+ });
+};
+const fashionRefresh=refresh;
+refresh=function(){fashionRefresh();let l=layers[sel];if(!l||l.type!=='photo')return;let root=document.querySelector('#props');for(let [k,label,min,max,step,def] of [['zoom','Photo crop zoom',1,5,.05,1],['fx','Crop horizontal',0,1,.01,.5],['fy','Crop vertical',0,1,.01,.5]]){let lab=document.createElement('label');lab.textContent=label;let inp=document.createElement('input');inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=l[k]??def;inp.oninput=()=>{l.zoom=l.zoom??1;l.fx=l.fx??.5;l.fy=l.fy??.5;l[k]=+inp.value;render()};root.append(lab,inp);}};
 </script></html>
