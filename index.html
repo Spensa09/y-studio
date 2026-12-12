@@ -269,6 +269,21 @@ async function prepareSubject(){
 }
 const studioChoose=choose;choose=function(i){studioChoose(i);if(i===launchStart||i===launchStart+1)prepareSubject();};
 
+
+const atelierDraw=draw;
+const layerSurface=document.createElement('canvas');layerSurface.width=1080;layerSurface.height=1440;
+draw=function(c,ls,bg,selection=-1){
+ c.save();c.fillStyle=bg;c.fillRect(0,0,1080,1440);
+ for(let i=0;i<ls.length;i++){let l=ls[i];if(l.hidden)continue;let q=layerSurface.getContext('2d');q.clearRect(0,0,1080,1440);atelierDraw(q,[l],'rgba(0,0,0,0)',-1);c.globalCompositeOperation=l.blend||'source-over';c.drawImage(layerSurface,0,0);}
+ c.restore();if(selection>=0&&ls[selection]){let l=ls[selection];c.save();c.translate(l.x+l.w/2,l.y+l.h/2);c.rotate(l.r*Math.PI/180);c.strokeStyle='#d9c6a7';c.lineWidth=2;c.strokeRect(-l.w/2,-l.h/2,l.w,l.h);c.restore();}
+};
+const atelierRefresh=refresh;
+refresh=function(){atelierRefresh();let l=layers[sel];if(!l)return;let root=document.querySelector('#props');let label=document.createElement('label');label.textContent='Blend mode';let select=document.createElement('select');for(let mode of ['source-over','multiply','screen','overlay','soft-light','hard-light','difference','lighten','darken','luminosity'])select.add(new Option(mode==='source-over'?'Normal':mode,mode));select.value=l.blend||'source-over';select.onchange=()=>{snapshot();l.blend=select.value;render()};root.append(label,select);};
+const atelierDesign2=design;
+design=function(i){let v=atelierDesign2(i);if(i===launchStart||i===launchStart+1){let k=i-launchStart;for(let l of v.a){if(l.kind==='grain')l.blend='soft-light';if(l.kind==='chrome')l.blend='screen';if(l.kind==='orbit')l.blend=k?'screen':'multiply';if(l.type==='photo'&&l.mask==='fade'&&!l.autoSubject)l.blend=k?'lighten':'multiply';}}return v;};
+const assetUpload=document.createElement('input');assetUpload.type='file';assetUpload.accept='image/*';assetUpload.multiple=true;assetUpload.hidden=true;document.body.append(assetUpload);assetUpload.onchange=async()=>{for(let f of assetUpload.files){let src=await new Promise(resolve=>{let reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(f)});await loadImage(src);let im=document.createElement('img');im.src=src;im.title=f.name;im.onclick=()=>{snapshot();layers.push({...photo(240,350,600,650),src});sel=layers.length-1;refresh()};document.querySelector('#assets').append(im);}status('Imported independent image assets');};
+let importButton=document.createElement('button');importButton.textContent='Import collage assets';importButton.onclick=()=>assetUpload.click();document.querySelector('#assets').before(importButton);
+
 // Single final startup after all template overrides are installed.
-Promise.allSettled(archive.map(loadImage)).then(()=>{nlFilter.value='launch';choose(launchStart);gallery();status('Atelier v7 — EXP.000 loaded');}).catch(e=>{status('Template error: '+e.message);});
+Promise.allSettled(archive.map(loadImage)).then(()=>{nlFilter.value='launch';choose(launchStart);gallery();status('Atelier v9 — EXP.000 loaded');}).catch(e=>{status('Template error: '+e.message);});
 </script></html>
