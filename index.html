@@ -38,7 +38,7 @@ design=function(i){
 const signatureFilter=document.querySelector('#filter');signatureFilter.add(new Option('Y / 23.4° — Signature collection','signature'));
 gallery=function(){let root=document.querySelector('#templates');root.innerHTML='';let f=signatureFilter.value;let order=[...names.keys()].sort((a,b)=>(b>=startSignature)-(a>=startSignature));order.forEach(i=>{if(f==='signature'?i<startSignature:f!=='all'&&(i>=startSignature||i%6!==+f))return;let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=(i>=startSignature?'Y / '+String(i-startSignature+1).padStart(2,'0'):String(i+1).padStart(2,'0'))+' — '+names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)})};
 signatureFilter.value='signature';
-Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(startSignature)});
+
 
 
 const collageStart=names.length;
@@ -82,7 +82,7 @@ draw=function(c,ls,bg,selection=-1){
 const collageRefresh=refresh;refresh=function(){collageRefresh();let l=layers[sel];if(l?.type!=='photo')return;let p=document.querySelector('#props'),lab=document.createElement('label');lab.textContent='Edge mask';p.append(lab);let m=document.createElement('select');['rect','torn','fade'].forEach(v=>m.add(new Option(v,v)));m.value=l.mask||'rect';m.onchange=()=>{snapshot();l.mask=m.value;render()};p.append(m)};
 signatureFilter.add(new Option('Mixed media / Cinematic collage','collage'));
 const prevGallery=gallery;gallery=function(){if(signatureFilter.value!=='collage'){prevGallery();return}let root=document.querySelector('#templates');root.innerHTML='';for(let i=collageStart;i<names.length;i++){let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)}};
-signatureFilter.value='collage';Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(collageStart)});
+signatureFilter.value='collage';
 
 
 const nlStart=names.length;
@@ -124,7 +124,7 @@ for(const [v,l] of [['nl','NONLINEAR.Y — All studies'],['FORM','01 / FORM — 
 const nlOldGallery=gallery;
 gallery=function(){let f=nlFilter.value;if(!['nl','FORM','MATTER','SIGNAL'].includes(f)){nlOldGallery();return}let root=document.querySelector('#templates');root.innerHTML='';nlData.forEach((d,k)=>{if(f!=='nl'&&d[0]!==f)return;let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(nlStart+k);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=d[0]+'.00'+(k%3+1)+' / '+d[1];tile.append(z);tile.onclick=()=>choose(nlStart+k);root.append(tile)})};
 nlFilter.value='nl';
-Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(nlStart)});
+
 
 
 const launchStart=names.length;
@@ -159,7 +159,7 @@ nlFilter.add(new Option('EXP.000 — First publication','launch'));
 const launchGallery=gallery;
 gallery=function(){if(nlFilter.value!=='launch')return launchGallery();let root=document.querySelector('#templates');root.innerHTML='';for(let i=launchStart;i<names.length;i++){let tile=document.createElement('div');tile.className='tile';let c=document.createElement('canvas');c.width=108;c.height=144;let q=c.getContext('2d');q.scale(.1,.1);let v=design(i);draw(q,v.a,v.bg);tile.append(c);let z=document.createElement('span');z.textContent=names[i];tile.append(z);tile.onclick=()=>choose(i);root.append(tile)}};
 nlFilter.value='launch';
-Promise.all(archive.map(loadImage)).then(()=>{gallery();choose(launchStart)});
+
 
 const editorialBase=design;
 design=function(i){
@@ -237,4 +237,7 @@ draw=function(c,ls,bg,selection=-1){
 };
 const fashionRefresh=refresh;
 refresh=function(){fashionRefresh();let l=layers[sel];if(!l||l.type!=='photo')return;let root=document.querySelector('#props');for(let [k,label,min,max,step,def] of [['zoom','Photo crop zoom',1,5,.05,1],['fx','Crop horizontal',0,1,.01,.5],['fy','Crop vertical',0,1,.01,.5]]){let lab=document.createElement('label');lab.textContent=label;let inp=document.createElement('input');inp.type='range';inp.min=min;inp.max=max;inp.step=step;inp.value=l[k]??def;inp.oninput=()=>{l.zoom=l.zoom??1;l.fx=l.fx??.5;l.fy=l.fy??.5;l[k]=+inp.value;render()};root.append(lab,inp);}};
+
+// Single final startup after all template overrides are installed.
+Promise.allSettled(archive.map(loadImage)).then(()=>{nlFilter.value='launch';choose(launchStart);gallery();status('Editorial v6 — EXP.000 loaded');}).catch(e=>{status('Template error: '+e.message);});
 </script></html>
